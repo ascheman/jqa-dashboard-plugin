@@ -1,0 +1,26 @@
+= Glossary
+
+|===
+|Term |Definition
+
+|jQAssistant
+|Open-source tool that scans software artifacts and stores structural information in a Neo4j graph database.
+
+|Cypher
+|Neo4j's declarative graph query language.
+
+|Bolt
+|Binary protocol used by Neo4j drivers to communicate with the database.
+
+|Expert Mode
+|Dashboard feature allowing users to edit and re-execute the Cypher query behind any visualization.
+
+|Hotspot
+|A code element (type/method) that is both complex and frequently changed — a candidate for refactoring.
+
+|PMD
+|Static code analysis tool for Java that detects potential bugs, code style violations, and design issues.
+
+|JaCoCo
+|Java code coverage library that measures how much code is exercised by tests.
+|===

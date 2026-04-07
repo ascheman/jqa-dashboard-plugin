@@ -1,0 +1,52 @@
+= Context and Scope
+
+== Business Context
+
+The dashboard sits between the user (browser) and a Neo4j database that contains software analysis data produced by jQAssistant.
+
+[plantuml]
+----
+@startuml
+actor "User" as user
+rectangle "jQAssistant Dashboard\n(React SPA)" as dashboard
+database "Neo4j\n(Bolt)" as neo4j
+rectangle "jQAssistant\nScanner" as jqa
+
+user --> dashboard : HTTP (browser)
+dashboard --> neo4j : Bolt protocol
+jqa --> neo4j : Writes scan results
+@enduml
+----
+
+User::
+  Accesses the dashboard via a web browser.
+  Configures the Neo4j connection, navigates visualizations, and optionally runs custom Cypher queries.
+
+Neo4j Database::
+  Stores the software graph produced by jQAssistant scans.
+  Accessed via the Bolt protocol (default port 7687).
+  Must contain jQAssistant concepts (labels like `Type`, `Package`, `File`, `Commit`, etc.).
+
+jQAssistant Scanner::
+  External tool that scans software artifacts (Java bytecode, Git history, PMD reports, JaCoCo reports) and writes the results to Neo4j.
+  Not part of this system — the dashboard is a read-only consumer.
+
+== Technical Context
+
+|===
+|Interface |Protocol |Description
+
+|Browser → Dashboard
+|HTTP/HTTPS
+|Static SPA served by nginx (production) or Vite dev server (development).
+
+|Dashboard → Neo4j
+|Bolt (WebSocket)
+|Neo4j JavaScript driver v5 connects from the browser directly to Neo4j.
+The connection is configured via the Settings UI.
+
+|jQAssistant → Neo4j
+|Bolt
+|External.
+jQAssistant populates the database before the dashboard is used.
+|===

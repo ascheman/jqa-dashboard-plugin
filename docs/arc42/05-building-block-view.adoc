@@ -1,0 +1,66 @@
+= Building Block View
+
+== Level 1: System Decomposition
+
+The application is structured into four layers:
+
+Features::
+  Page-level components organized by analysis domain.
+  Each feature folder contains the page component and its domain-specific logic.
+
+Components::
+  Reusable UI building blocks: layout shell, charts, Cypher editor, data tables.
+  The `ui/` subdirectory contains Shadcn/ui primitives.
+
+API::
+  Neo4j client wrapper and Cypher query definitions.
+  Queries are organized by feature and return typed results.
+
+Contexts & Hooks::
+  React contexts for cross-cutting concerns (Neo4j connection, settings).
+  Custom hooks encapsulate data fetching and state management.
+
+=== Source Directory Structure
+
+[source]
+----
+src/
+├── api/
+│   ├── neo4j-client.ts          <1>
+│   └── queries/                 <2>
+│       ├── dashboard.ts
+│       ├── dependencies.ts
+│       ├── file-types.ts
+│       ├── hotspots.ts
+│       ├── activity.ts
+│       ├── knowledge.ts
+│       ├── pmd.ts
+│       └── test-coverage.ts
+├── components/
+│   ├── ui/                      <3>
+│   ├── charts/                  <4>
+│   ├── cypher-editor/           <5>
+│   └── layout/                  <6>
+├── contexts/                    <7>
+├── features/                    <8>
+│   ├── dashboard/
+│   ├── architecture/
+│   ├── quality/
+│   ├── resources/
+│   ├── risks/
+│   ├── settings/
+│   └── custom-query/
+├── hooks/                       <9>
+├── lib/                         <10>
+└── routes.tsx
+----
+<1> Neo4j driver wrapper (connect, disconnect, runQuery)
+<2> Cypher query definitions per feature domain
+<3> Shadcn/ui primitives (Button, Card, etc.)
+<4> Nivo and D3 chart wrapper components
+<5> CodeMirror 6 Cypher editor component
+<6> Application shell (sidebar, header, breadcrumb)
+<7> React contexts (Neo4j connection, application settings)
+<8> Feature pages, one folder per analysis domain
+<9> Custom React hooks for data fetching and state
+<10> Utility functions (circle packing algorithm, data transforms)

@@ -1,0 +1,61 @@
+= Introduction and Goals
+
+== Requirements Overview
+
+The jQAssistant Dashboard is a web-based application for visualizing software analysis data.
+It connects to a Neo4j graph database populated by https://jqassistant.org[jQAssistant] scans and presents the results as interactive charts, tables, and diagrams.
+
+The dashboard covers four analysis domains:
+
+Architecture::
+  Module structure (circle packing), file type distribution (pie chart), and package dependencies (chord diagram).
+
+Resource Management::
+  Git commit activity over time (calendar heatmap, bar charts), latest commits (table), and knowledge distribution across developers (stacked bar chart).
+
+Risk Management::
+  Hotspot identification — code areas that are both complex and frequently changed (circle packing with color-coded commit frequency).
+
+Quality Management::
+  PMD static code analysis violations (radar chart and detail cards) and JaCoCo test coverage (treemap).
+
+Additionally, users can execute arbitrary Cypher queries via a built-in editor ("Custom Query") and override the default queries per visualization ("Expert Mode").
+
+== Quality Goals
+
+|===
+|Priority |Quality Goal |Motivation
+
+|1
+|Usability
+|Non-technical stakeholders must be able to navigate and understand the visualizations without training.
+
+|2
+|Modifiability
+|Adding new analysis views or chart types must be possible without modifying the core framework.
+
+|3
+|Portability
+|The dashboard must run as a Docker container and connect to any Neo4j 5.x instance.
+|===
+
+== Stakeholders
+
+|===
+|Role |Expectations
+
+|Software Architect
+|Understand module structure, dependencies, and identify refactoring targets.
+
+|Team Lead
+|Track developer activity, knowledge distribution, and identify knowledge silos.
+
+|Quality Engineer
+|Monitor code quality metrics (PMD violations, test coverage) and track improvement.
+
+|Developer
+|Explore code structure, identify hotspots, and run ad-hoc Cypher queries.
+|===
+
+NOTE: This project is a complete rewrite of the legacy jqa-dashboard (React 16, CRA 2).
+The legacy codebase is preserved at `../jqa-dashboard` for reference.

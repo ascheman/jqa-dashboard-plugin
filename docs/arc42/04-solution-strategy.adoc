@@ -1,0 +1,3 @@
+= Solution Strategy
+
+// TODO: Document key technology decisions and their rationale.
