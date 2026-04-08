@@ -1,0 +1,175 @@
+= jQAssistant Dashboard (Next)
+:toc:
+:icons: font
+:source-highlighter: rouge
+
+Web-based dashboard for visualizing software analysis data from https://jqassistant.org[jQAssistant].
+Connects to a Neo4j graph database and presents interactive charts, tables, and diagrams covering architecture, quality, activity, and risk metrics.
+
+This is a complete rewrite of the https://github.com/softvis-research/jqa-dashboard[legacy jqa-dashboard] (React 16, CRA 2, Node 10) using a modern tech stack.
+
+== Tech Stack
+
+* React 19 + TypeScript 6 (strict mode)
+* Vite 8 (build tooling)
+* Shadcn/ui + Tailwind CSS 4 (UI components)
+* Nivo (charts: bar, pie, chord, radar, calendar, treemap)
+* CodeMirror 6 (Cypher query editor)
+* Neo4j driver v5 (Bolt protocol)
+* Vitest + Testing Library (unit tests)
+* Playwright (e2e tests — planned)
+* Docker + nginx (production deployment)
+
+== Quick Start
+
+=== With Docker Compose
+
+[source,bash]
+----
+docker compose up
+----
+
+This starts:
+
+* The dashboard on http://localhost:3000
+* Neo4j on http://localhost:7474 (browser) and bolt://localhost:7687
+
+=== With Sample Data
+
+Pre-built Neo4j dumps for JUnit4 and Spring PetClinic are available.
+Copy the dump files from the legacy project first:
+
+[source,bash]
+----
+cp ../jqa-dashboard/data/junit/junit.dump data/junit/
+cp ../jqa-dashboard/data/petclinic/petclinic.dump data/petclinic/
+----
+
+Then start with a sample dataset using Docker Compose profiles:
+
+[source,bash]
+----
+docker compose --profile junit up    #<1>
+docker compose --profile petclinic up #<2>
+----
+<1> Starts Neo4j pre-loaded with JUnit4 scan data
+<2> Starts Neo4j pre-loaded with Spring PetClinic scan data
+
+Connect with credentials `neo4j`/`neo4j-password`.
+See xref:data/README.adoc[data/README.adoc] for details.
+
+=== Local Development
+
+[source,bash]
+----
+npm install
+npm run dev
+----
+
+The dev server starts on http://localhost:3000.
+
+== Development Commands
+
+|===
+|Command |Purpose
+
+|`npm run dev`
+|Start Vite dev server (port 3000)
+
+|`npm run build`
+|TypeScript check + production build
+
+|`npm run test`
+|Run unit tests (Vitest, single run)
+
+|`npm run test:watch`
+|Run tests in watch mode
+
+|`npm run test:coverage`
+|Run tests with coverage report
+
+|`npm run lint`
+|ESLint check
+
+|`npm run format`
+|Prettier formatting (4-space tabs)
+
+|`npm run typecheck`
+|TypeScript strict check (no emit)
+|===
+
+== Configuration
+
+Settings can be configured via the Settings page in the UI, or pre-populated with environment variables in a `.env` file (see `.env.example`):
+
+|===
+|Variable |Default |Description
+
+|`VITE_NEO4J_HOST`
+|`localhost`
+|Neo4j server hostname
+
+|`VITE_NEO4J_PORT`
+|`7687`
+|Neo4j Bolt port
+
+|`VITE_NEO4J_USERNAME`
+|`neo4j`
+|Neo4j username
+
+|`VITE_NEO4J_PASSWORD`
+|`neo4j`
+|Neo4j password
+
+|`VITE_PROJECT_NAME`
+|`My project`
+|Dashboard title
+
+|`VITE_HOTSPOT_THRESHOLD`
+|`70`
+|Hotspot detection threshold (%)
+|===
+
+== Dashboard Views
+
+Architecture::
+  Module structure (tree view), file type distribution (pie chart), package dependencies (chord diagram).
+
+Resource Management::
+  Git commit activity over time (calendar heatmap, bar charts), latest commits (table), knowledge distribution across developers (stacked bar chart).
+
+Risk Management::
+  Hotspot identification — code areas that are both complex and frequently changed, color-coded by commit frequency.
+
+Quality Management::
+  PMD static code analysis violations (radar chart + detail cards), JaCoCo test coverage (treemap).
+
+Custom Query::
+  Execute arbitrary Cypher queries via a built-in editor with tabular result display.
+
+All views support *Expert Mode* — toggle the eye icon to edit and re-execute the underlying Cypher query.
+
+== Architecture Documentation
+
+Architecture documentation follows the https://arc42.org[arc42] template and lives in `docs/arc42/` (AsciiDoc format).
+
+== Prerequisites
+
+* Node.js 22 LTS
+* A Neo4j 5.x database populated by https://jqassistant.org[jQAssistant]
+* Docker (optional, for containerized deployment)
+
+== Legacy Project
+
+The original project is preserved at `../jqa-dashboard` for reference.
+Ported source files include a header comment documenting their origin:
+
+[source,typescript]
+----
+// Ported from: ../jqa-dashboard/src/api/models/Dashboard.js
+// Changes: TypeScript, neo4j-driver v5 API
+----
+
+== License
+
+Apache License 2.0

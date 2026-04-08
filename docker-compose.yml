@@ -1,21 +1,60 @@
+# Local development: Neo4j with sample data from GHCR
+# See https://github.com/ascheman/jqa-dashboard-sample-data
+#
+# Usage:
+#   docker compose --profile junit up
+#   docker compose --profile petclinic up
+
 services:
-    neo4j:
+
+    # --- JUnit4 sample data ---
+    junit-data:
+        image: ghcr.io/ascheman/jqa-dashboard-sample-data:junit
+        volumes:
+            - junit-store:/data
+        profiles:
+            - junit
+
+    neo4j-junit:
         image: neo4j:5
+        depends_on:
+            junit-data:
+                condition: service_completed_successfully
+        volumes:
+            - junit-store:/data
+        environment:
+            NEO4J_AUTH: none
+            NEO4J_PLUGINS: '["apoc"]'
         ports:
             - "7474:7474"
             - "7687:7687"
-        environment:
-            NEO4J_AUTH: neo4j/neo4j-password
-            NEO4J_PLUGINS: '["apoc"]'
-        volumes:
-            - neo4j-data:/data
+        profiles:
+            - junit
 
-    dashboard:
-        build: .
-        ports:
-            - "3000:3000"
+    # --- Spring PetClinic sample data ---
+    petclinic-data:
+        image: ghcr.io/ascheman/jqa-dashboard-sample-data:petclinic
+        volumes:
+            - petclinic-store:/data
+        profiles:
+            - petclinic
+
+    neo4j-petclinic:
+        image: neo4j:5
         depends_on:
-            - neo4j
+            petclinic-data:
+                condition: service_completed_successfully
+        volumes:
+            - petclinic-store:/data
+        environment:
+            NEO4J_AUTH: none
+            NEO4J_PLUGINS: '["apoc"]'
+        ports:
+            - "7474:7474"
+            - "7687:7687"
+        profiles:
+            - petclinic
 
 volumes:
-    neo4j-data:
+    junit-store:
+    petclinic-store:
