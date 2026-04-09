@@ -1,0 +1,27 @@
+name: Deploy Snapshot
+
+on:
+    push:
+        branches: [main]
+    workflow_dispatch: {}
+
+jobs:
+    deploy:
+        runs-on: ubuntu-latest
+        steps:
+            - name: Checkout
+              uses: actions/checkout@v4
+
+            - name: Set up JDK 21
+              uses: actions/setup-java@v4
+              with:
+                  java-version: "21"
+                  distribution: "temurin"
+                  cache: maven
+                  server-id: github
+                  settings-path: ${{ github.workspace }}
+
+            - name: Build and deploy
+              env:
+                  GITHUB_TOKEN: ${{ github.token }}
+              run: ./mvnw -s $GITHUB_WORKSPACE/settings.xml -B clean deploy

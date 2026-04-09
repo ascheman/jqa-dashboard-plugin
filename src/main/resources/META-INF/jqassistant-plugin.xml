@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jqassistant-plugin xmlns="http://schema.jqassistant.org/plugin/v2.4"
+                    name="jQAssistant Dashboard Plugin"
+                    id="jqa.plugin.dashboard"
+                    version="${project.version}">
+    <description>Provides concepts for preparing Neo4j data for the jQAssistant Dashboard.</description>
+    <rules>
+        <resource>dashboard.xml</resource>
+    </rules>
+</jqassistant-plugin>

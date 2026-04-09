@@ -1,0 +1,17 @@
+jQAssistant Dashboard Plugin
+Copyright 2026 Gerd Aschemann
+
+This project contains code ported from the jqa-dashboard project:
+  https://github.com/softvis-research/jqa-dashboard
+  Copyright 2018 Tino Mewes
+  Licensed under the Apache License, Version 2.0
+
+The ported code has been substantially rewritten (converted from JavaScript
+to TypeScript, updated from React 16 to React 19, replaced neo4j-driver v1
+API with v5, and restructured from class components to functional components
+with hooks). Source files containing ported code are marked with a
+"Ported from:" header comment referencing the original file.
+
+The Apache License 2.0 permits derivative works under different license
+terms (Section 4). This project as a whole is licensed under the
+GNU General Public License v3.

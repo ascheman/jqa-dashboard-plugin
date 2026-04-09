@@ -4,79 +4,70 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Modern rebuild of the jQAssistant Dashboard — a web-based visualization tool for software analysis data stored in Neo4j. The legacy project is at `../jqa-dashboard` for reference. See `docs/arc42/` for architecture documentation.
+Hybrid jQAssistant plugin + standalone dashboard server. The JAR serves as both:
+1. **jQA plugin** — provides Cypher concepts for preparing Neo4j data (auto-discovered via `META-INF/jqassistant-plugin.xml`)
+2. **Dashboard server** — `java -jar` serves the embedded React SPA
 
-## Build & Development Commands
+Legacy project: https://github.com/softvis-research/jqa-dashboard. Architecture docs: `docs/arc42/`.
+
+## Build Commands
 
 ```bash
-npm run dev           # Dev server on port 3000
-npm run build         # TypeScript check + Vite production build
-npm run test          # Vitest (single run)
-npm run test:watch    # Vitest (watch mode)
-npm run test:coverage # Vitest with coverage
-npm run lint          # ESLint
-npm run format        # Prettier (4-space tabs)
-npm run typecheck     # TypeScript strict check (no emit)
+./mvnw package              # Full build: npm install → test → build → Java compile → JAR
+./mvnw package -DskipTests  # Skip frontend tests
 ```
 
-## Tech Stack
+### Frontend standalone development
 
-- **Vite 8** + **React 19** + **TypeScript 6** (strict)
-- **Shadcn/ui** + **Tailwind CSS 4** + **Radix UI** for components
-- **Nivo** for charts (bar, pie, chord, radar, calendar, treemap)
-- **CodeMirror 6** with SQL mode for Cypher editor
-- **Neo4j driver v5** (Bolt protocol)
-- **Vitest** + **@testing-library/react** for tests
-- **React Router v7** with lazy loading
+```bash
+cd frontend
+npm run dev           # Vite dev server on port 3000
+npm run test          # Vitest (single run)
+npm run test:watch    # Vitest (watch mode)
+npm run build         # Production build
+npm run lint          # ESLint
+npm run format        # Prettier (4-space tabs)
+```
+
+### Running the dashboard
+
+```bash
+java -jar target/jqa-dashboard-plugin-0.1.0-SNAPSHOT.jar [port]   # Default: port 3000
+```
+
+### Sample data (Neo4j with test data)
+
+```bash
+docker compose --profile junit up       # JUnit4 data
+docker compose --profile petclinic up   # PetClinic data
+```
+
+Images from https://github.com/ascheman/jqa-dashboard-sample-data
 
 ## Architecture
 
 **Data flow:** Settings UI → localStorage → `Neo4jContext` → `useCypherQuery` hook → feature pages → Nivo/D3 visualizations
 
-### Key Abstractions
+### Project structure
 
-- **`src/contexts/neo4j-context.tsx`** — React Context managing Neo4j connection lifecycle, credentials persistence, and connection state. Replaces legacy `AbstractDashboardComponent`.
-- **`src/api/neo4j-client.ts`** — Neo4j driver v5 wrapper with proper session lifecycle (open per query, close after).
-- **`src/api/queries/*.ts`** — Cypher query definitions with TypeScript types, organized by feature domain. Ported verbatim from legacy `src/api/models/*.js`.
-- **`src/hooks/use-cypher-query.ts`** — React hook for executing Cypher queries with loading/error state.
-- **`src/components/cypher-editor/expert-mode.tsx`** — Reusable expert mode component (toggle, edit query, send/reset) used across all dashboard views.
-- **`src/lib/circle-packing.ts`** — Builds hierarchical tree from flat FQN data (ported from legacy `CirclePacking.js`).
+- `frontend/` — React 19 + TypeScript + Vite SPA (self-contained, works standalone)
+- `src/main/java/` — `DashboardServer.java` (embedded HTTP server, Java 17)
+- `src/main/resources/META-INF/` — jQA plugin descriptor + Cypher rules
+- `docs/arc42/` — Architecture documentation (AsciiDoc)
 
-### Feature Pages
+### Key frontend abstractions
 
-Each feature is in `src/features/<domain>/` with its page component. All views support expert mode for query customization.
+- **`frontend/src/contexts/neo4j-context.tsx`** — Neo4j connection lifecycle (replaces legacy `AbstractDashboardComponent`)
+- **`frontend/src/api/neo4j-client.ts`** — Neo4j driver v5 wrapper
+- **`frontend/src/api/queries/*.ts`** — Cypher queries with TypeScript types
+- **`frontend/src/hooks/use-cypher-query.ts`** — React hook for query execution
+- **`frontend/src/components/cypher-editor/expert-mode.tsx`** — Reusable expert mode component
 
-| Route | Feature |
-|---|---|
-| `/dashboard` | Overview metric cards with plugin detection |
-| `/architecture/structure` | Package tree + detail panel |
-| `/architecture/file-types` | Pie chart (Nivo) |
-| `/architecture/dependencies` | Chord diagram (Nivo) |
-| `/resource-management/activity` | Bar charts + calendar heatmap + commits table |
-| `/resource-management/knowledge-distribution` | Stacked bar chart |
-| `/risk-management/hotspots` | Hotspot list with commit-frequency coloring |
-| `/quality-management/static-code-analysis/pmd` | Radar chart + violation cards |
-| `/quality-management/test-coverage` | Coverage treemap |
-| `/settings` | Neo4j connection config |
-| `/custom-query` | Ad-hoc Cypher execution |
+## Tech Stack
 
-## Environment Variables
-
-Configured in `.env` (see `.env.example`):
-- `VITE_NEO4J_HOST`, `VITE_NEO4J_PORT`, `VITE_NEO4J_USERNAME`, `VITE_NEO4J_PASSWORD`
-- `VITE_PROJECT_NAME`, `VITE_HOTSPOT_THRESHOLD`
-
-## Docker
-
-```bash
-docker compose up       # App (port 3000) + Neo4j 5 (ports 7474, 7687)
-docker build -t jqa .   # Standalone image (Node 22 → nginx)
-```
-
-## Legacy Traceability
-
-Ported files include a header comment documenting the source, e.g.:
-```typescript
-// Ported from: ../jqa-dashboard/src/api/models/Dashboard.js
-// Changes: TypeScript, neo4j-driver v5 API
-```
+- Maven with frontend-maven-plugin (umbrella build)
+- Java 17, jQAssistant 2.9.1
+- React 19, TypeScript 6 (strict), Vite 8
+- Shadcn/ui + Tailwind CSS 4
+- Nivo (charts), CodeMirror 6 (Cypher editor), neo4j-driver v5
+- Vitest + @testing-library/react

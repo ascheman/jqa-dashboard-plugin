@@ -57,5 +57,4 @@ Additionally, users can execute arbitrary Cypher queries via a built-in editor (
 |Explore code structure, identify hotspots, and run ad-hoc Cypher queries.
 |===
 
-NOTE: This project is a complete rewrite of the legacy jqa-dashboard (React 16, CRA 2).
-The legacy codebase is preserved at `../jqa-dashboard` for reference.
+NOTE: This project is a complete rewrite of the https://github.com/softvis-research/jqa-dashboard[legacy jqa-dashboard] (React 16, CRA 2).

@@ -1,136 +1,137 @@
-= jQAssistant Dashboard (Next)
+= jQAssistant Dashboard Plugin
 :toc:
 :icons: font
 :source-highlighter: rouge
 
-Web-based dashboard for visualizing software analysis data from https://jqassistant.org[jQAssistant].
-Connects to a Neo4j graph database and presents interactive charts, tables, and diagrams covering architecture, quality, activity, and risk metrics.
+Hybrid https://jqassistant.org[jQAssistant] plugin that provides:
 
-This is a complete rewrite of the https://github.com/softvis-research/jqa-dashboard[legacy jqa-dashboard] (React 16, CRA 2, Node 10) using a modern tech stack.
+. *Cypher concepts* for preparing Neo4j data for dashboard visualizations (applied automatically during `jqassistant:analyze`)
+. *Embedded web dashboard* for interactive visualization of software analysis data (`java -jar`)
 
-== Tech Stack
+This is a complete rewrite of the https://github.com/softvis-research/jqa-dashboard[legacy jqa-dashboard] (React 16, CRA 2, Node 10).
 
-* React 19 + TypeScript 6 (strict mode)
-* Vite 8 (build tooling)
-* Shadcn/ui + Tailwind CSS 4 (UI components)
-* Nivo (charts: bar, pie, chord, radar, calendar, treemap)
-* CodeMirror 6 (Cypher query editor)
-* Neo4j driver v5 (Bolt protocol)
-* Vitest + Testing Library (unit tests)
-* Playwright (e2e tests — planned)
-* Docker + nginx (production deployment)
+== Quick start
 
-== Quick Start
-
-=== With Docker Compose
+=== Build
 
 [source,bash]
 ----
-docker compose up
+./mvnw package
 ----
 
-This starts:
+This runs the full pipeline: npm install, frontend tests, Vite production build, Java compile, and JAR packaging.
 
-* The dashboard on http://localhost:3000
-* Neo4j on http://localhost:7474 (browser) and bolt://localhost:7687
+=== Run the dashboard
 
-=== With Sample Data
-
-Pre-built Neo4j dumps for JUnit4 and Spring PetClinic are available.
-Copy the dump files from the legacy project first:
+After scanning a project with jQAssistant and populating a Neo4j database, start the dashboard:
 
 [source,bash]
 ----
-cp ../jqa-dashboard/data/junit/junit.dump data/junit/
-cp ../jqa-dashboard/data/petclinic/petclinic.dump data/petclinic/
+java -jar target/jqa-dashboard-plugin-0.1.0-SNAPSHOT.jar
 ----
 
-Then start with a sample dataset using Docker Compose profiles:
+Open http://localhost:3000 and configure the Neo4j connection in Settings.
+To use a different port: `java -jar target/jqa-dashboard-plugin-0.1.0-SNAPSHOT.jar 8080`
+
+=== Use as jQAssistant plugin
+
+Add the dependency to your project:
+
+[source,xml]
+----
+<dependency>
+    <groupId>net.aschemann.jqassistant.plugins</groupId>
+    <artifactId>jqa-dashboard-plugin</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+</dependency>
+----
+
+jQAssistant auto-discovers the plugin and applies the dashboard concepts (time tree, merge commit labels, type-to-file mappings, file type properties) during `analyze`.
+
+== Sample data for testing
+
+For testing and demos, pre-built Neo4j images with sample data (JUnit4, Spring PetClinic) are available from https://github.com/ascheman/jqa-dashboard-sample-data[jqa-dashboard-sample-data]:
 
 [source,bash]
 ----
-docker compose --profile junit up    #<1>
-docker compose --profile petclinic up #<2>
+docker compose --profile junit up      #<1>
+docker compose --profile petclinic up  #<2>
 ----
-<1> Starts Neo4j pre-loaded with JUnit4 scan data
-<2> Starts Neo4j pre-loaded with Spring PetClinic scan data
+<1> Starts Neo4j with JUnit4 scan data on bolt://localhost:7687
+<2> Starts Neo4j with Spring PetClinic scan data
 
-Connect with credentials `neo4j`/`neo4j-password`.
-See xref:data/README.adoc[data/README.adoc] for details.
+Then run `java -jar target/jqa-dashboard-plugin-0.1.0-SNAPSHOT.jar` and connect via the Settings page.
 
-=== Local Development
+== Frontend development
+
+The frontend lives in `frontend/` and works standalone:
 
 [source,bash]
 ----
-npm install
-npm run dev
+cd frontend
+npm run dev           #<1>
+npm run test:watch    #<2>
 ----
+<1> Starts Vite dev server on http://localhost:3000
+<2> Runs Vitest in watch mode
 
-The dev server starts on http://localhost:3000.
+Point the Settings page at any running Neo4j instance.
 
-== Development Commands
+=== Frontend commands
 
 |===
 |Command |Purpose
 
 |`npm run dev`
-|Start Vite dev server (port 3000)
+|Vite dev server (port 3000)
 
 |`npm run build`
 |TypeScript check + production build
 
 |`npm run test`
-|Run unit tests (Vitest, single run)
+|Unit tests (Vitest, single run)
 
 |`npm run test:watch`
-|Run tests in watch mode
-
-|`npm run test:coverage`
-|Run tests with coverage report
+|Unit tests (watch mode)
 
 |`npm run lint`
 |ESLint check
 
 |`npm run format`
 |Prettier formatting (4-space tabs)
-
-|`npm run typecheck`
-|TypeScript strict check (no emit)
 |===
 
-== Configuration
-
-Settings can be configured via the Settings page in the UI, or pre-populated with environment variables in a `.env` file (see `.env.example`):
+== Tech stack
 
 |===
-|Variable |Default |Description
+|Layer |Technology
 
-|`VITE_NEO4J_HOST`
-|`localhost`
-|Neo4j server hostname
+|Build
+|Maven with frontend-maven-plugin
 
-|`VITE_NEO4J_PORT`
-|`7687`
-|Neo4j Bolt port
+|Backend
+|Java 17, jQAssistant 2.9.1
 
-|`VITE_NEO4J_USERNAME`
-|`neo4j`
-|Neo4j username
+|Frontend
+|React 19, TypeScript 6 (strict), Vite 8
 
-|`VITE_NEO4J_PASSWORD`
-|`neo4j`
-|Neo4j password
+|UI
+|Shadcn/ui + Tailwind CSS 4
 
-|`VITE_PROJECT_NAME`
-|`My project`
-|Dashboard title
+|Charts
+|Nivo (bar, pie, chord, radar, calendar, treemap)
 
-|`VITE_HOTSPOT_THRESHOLD`
-|`70`
-|Hotspot detection threshold (%)
+|Editor
+|CodeMirror 6 (Cypher syntax)
+
+|Database
+|Neo4j driver v5 (Bolt protocol)
+
+|Tests
+|Vitest + Testing Library (unit), Playwright (e2e — planned)
 |===
 
-== Dashboard Views
+== Dashboard views
 
 Architecture::
   Module structure (tree view), file type distribution (pie chart), package dependencies (chord diagram).
@@ -149,27 +150,22 @@ Custom Query::
 
 All views support *Expert Mode* — toggle the eye icon to edit and re-execute the underlying Cypher query.
 
-== Architecture Documentation
+== Architecture documentation
 
 Architecture documentation follows the https://arc42.org[arc42] template and lives in `docs/arc42/` (AsciiDoc format).
 
-== Prerequisites
+== Legacy project
 
-* Node.js 22 LTS
-* A Neo4j 5.x database populated by https://jqassistant.org[jQAssistant]
-* Docker (optional, for containerized deployment)
-
-== Legacy Project
-
-The original project is preserved at `../jqa-dashboard` for reference.
+The https://github.com/softvis-research/jqa-dashboard[original project] served as the functional reference for this rewrite.
 Ported source files include a header comment documenting their origin:
 
 [source,typescript]
 ----
-// Ported from: ../jqa-dashboard/src/api/models/Dashboard.js
+// Ported from: https://github.com/softvis-research/jqa-dashboard/blob/master/src/api/models/Dashboard.js
 // Changes: TypeScript, neo4j-driver v5 API
 ----
 
 == License
 
-Apache License 2.0
+GNU General Public License, v3.
+See xref:LICENSE[LICENSE].
