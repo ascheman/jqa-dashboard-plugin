@@ -24,11 +24,3 @@ jobs:
 
             - name: Build and test
               run: ./mvnw verify
-
-            - name: Publish test results
-              uses: dorny/test-reporter@v2
-              if: always()
-              with:
-                  name: Test Results
-                  path: target/surefire-reports/*.xml
-                  reporter: java-junit
